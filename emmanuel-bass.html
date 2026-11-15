@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>以馬內利 - Bass 男低音互動練唱器 (全曲完整版)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --melody-color: #f472b6;
+      --alto-color: #c084fc;
+      --tenor-color: #38bdf8;
+      --bass-color: #34d399;
+      --chord-color: #fbbf24;
+      --active-bar: #1e3a8a;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 14px 0 16px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      margin: 0 3px;
+    }
+
+    /* Voice Switcher */
+    .part-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: #111827;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+    .part-tab {
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .part-tab.active-satb {
+      background: #334155;
+      color: #fff;
+    }
+    .part-tab.active-m {
+      background: #831843;
+      color: #fce7f3;
+    }
+    .part-tab.active-a {
+      background: #581c87;
+      color: #f3e8ff;
+    }
+    .part-tab.active-t {
+      background: #0369a1;
+      color: #e0f2fe;
+    }
+    .part-tab.active-b {
+      background: #065f46;
+      color: #d1fae5;
+    }
+
+    /* Controls Panel */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    button.btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-play {
+      background: #0284c7;
+      color: white;
+    }
+    .btn-play:hover {
+      background: #0369a1;
+    }
+    .btn-play.playing {
+      background: #dc2626;
+    }
+    .btn-stop {
+      background: #475569;
+      color: white;
+    }
+    .select-ctl {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--card-border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Mixer */
+    .mixer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+    }
+    .mix-item {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .mix-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .mix-slider {
+      width: 100%;
+      height: 4px;
+      outline: none;
+    }
+    .btn-mute {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #334155;
+      color: #94a3b8;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-mute.muted {
+      background: #ef4444;
+      color: white;
+    }
+
+    /* Sections and Bars */
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 12px;
+      background: #1e293b;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      margin: 20px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .page-tag {
+      font-size: 11px;
+      background: #334155;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      color: #cbd5e1;
+    }
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bar-card {
+      background: #131d31;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .bar-card:hover {
+      border-color: #64748b;
+      transform: translateY(-2px);
+    }
+    .bar-card.active {
+      background: var(--active-bar);
+      border-color: #60a5fa;
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.4);
+    }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed #334155;
+      padding-bottom: 4px;
+    }
+    .bar-num {
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .bar-chord {
+      font-weight: 700;
+      color: var(--chord-color);
+    }
+    .bar-lyrics {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+      min-height: 20px;
+    }
+    .voice-line {
+      font-size: 12px;
+      padding: 2px 0;
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .v-label {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.8;
+      width: 24px;
+    }
+    .v-m { color: var(--melody-color); }
+    .v-a { color: var(--alto-color); }
+    .v-t { color: var(--tenor-color); }
+    .v-b { color: var(--bass-color); }
+    .bar-tip {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 6px;
+      border-top: 1px solid #1e293b;
+      padding-top: 4px;
+    }
+
+    /* Rehearsal Guide Cards */
+    .guide-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 24px;
+    }
+    .guide-card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .guide-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      border-left: 3px solid #64748b;
+    }
+    .guide-box h4 {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .guide-box p {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>以馬內利 Emmanuel</h1>
+      <div class="subtitle">
+        讚美之泉《這裡有榮耀》· 太 1:22-23 · 4/4 拍 · 1=G · ♩=62 深深敬拜地
+      </div>
+      <div style="margin-top: 8px;">
+        <span class="badge">完整 4 頁全曲 60 小節</span>
+        <span class="badge">S·A·T·B 四部獨立分軌</span>
+        <span class="badge">即時調速 & 點聽</span>
+      </div>
+    </header>
+
+    <!-- Part Switcher Tabs -->
+    <div class="part-tabs">
+      <button class="part-tab" id="tab-satb" onclick="switchPart('satb')">🌟 四部總譜</button>
+      <button class="part-tab" id="tab-m" onclick="switchPart('m')">🌸 主旋律 (Melody)</button>
+      <button class="part-tab" id="tab-a" onclick="switchPart('a')">💜 女低音 (Alto)</button>
+      <button class="part-tab" id="tab-t" onclick="switchPart('t')">🔷 男高音 (Tenor)</button>
+      <button class="part-tab" id="tab-b" onclick="switchPart('b')">🌲 男低音 (Bass)</button>
+    </div>
+
+    <!-- Rehearsal Control Panel -->
+    <div class="panel">
+      <div class="controls-row">
+        <div class="btn-group">
+          <button class="btn btn-play" id="btn-play" onclick="togglePlay()">
+            <span id="play-icon">▶</span> <span id="play-text">播放全曲</span>
+          </button>
+          <button class="btn btn-stop" onclick="stopPlay()">⏹ 停止</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <select class="select-ctl" id="sec-select" onchange="jumpSection()">
+            <option value="all">📍 全曲連續播放 (60 小節)</option>
+            <option value="p1_verse">【頁1】主歌 Verse (m.1-8)</option>
+            <option value="p1_chorus">【頁1】副歌 Chorus 1 (m.9-16)</option>
+            <option value="p2_call">【頁2】間奏與輪唱 (m.17-28)</option>
+            <option value="p3_satb1">【頁3】四部合唱 A (m.29-36)</option>
+            <option value="p3_satb2">【頁3】高潮合唱 B (m.37-44)</option>
+            <option value="p4_reprise">【頁4】重現與結尾 (m.45-60)</option>
+          </select>
+
+          <select class="select-ctl" id="speed-select" onchange="changeSpeed()">
+            <option value="50">🐢 慢速 50 BPM</option>
+            <option value="62" selected>🎵 原速 62 BPM</option>
+            <option value="72">⚡ 快速 72 BPM</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 6-Channel Mixer -->
+      <div class="mixer">
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: var(--melody-color);">Melody (S)</span>
+            <button class="btn-mute" id="mute-m" onclick="toggleMute('m')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-m" min="0" max="100" value="80" oninput="updateVols()">
+        </div>
+
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: var(--alto-color);">Alto</span>
+            <button class="btn-mute" id="mute-a" onclick="toggleMute('a')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-a" min="0" max="100" value="80" oninput="updateVols()">
+        </div>
+
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: var(--tenor-color);">Tenor</span>
+            <button class="btn-mute" id="mute-t" onclick="toggleMute('t')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-t" min="0" max="100" value="80" oninput="updateVols()">
+        </div>
+
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: var(--bass-color);">Bass</span>
+            <button class="btn-mute" id="mute-b" onclick="toggleMute('b')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-b" min="0" max="100" value="80" oninput="updateVols()">
+        </div>
+
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: var(--chord-color);">鋼琴和弦</span>
+            <button class="btn-mute" id="mute-chord" onclick="toggleMute('chord')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-chord" min="0" max="100" value="40" oninput="updateVols()">
+        </div>
+
+        <div class="mix-item">
+          <div class="mix-header">
+            <span style="color: #94a3b8;">節拍器</span>
+            <button class="btn-mute" id="mute-metro" onclick="toggleMute('metro')">Mute</button>
+          </div>
+          <input type="range" class="mix-slider" id="vol-metro" min="0" max="100" value="30" oninput="updateVols()">
+        </div>
+      </div>
+    </div>
+
+    <!-- The 60-Bar Score Grid Container -->
+    <div id="score-container"></div>
+
+    <!-- Rehearsal Guides -->
+    <div class="guide-card">
+      <h3>📖 完整 4 頁合唱重點與聲部指南</h3>
+      <div class="guide-grid">
+        <div class="guide-box" style="border-color: var(--melody-color);">
+          <h4 style="color: var(--melody-color);">🌸 Melody 主旋律</h4>
+          <p>音域 D4~C5。第 1 頁主歌敘述平穩；副歌切分音符推進；第 3 頁四部合唱與 Alto 形成平行三度；第 4 頁尾聲弱化收於 2 (A4)。</p>
+        </div>
+        <div class="guide-box" style="border-color: var(--alto-color);">
+          <h4 style="color: var(--alto-color);">💜 Alto 女低音</h4>
+          <p>音域 B3~A4。第 1~2 頁休止，蓄力於第 3 頁四部大合唱進入；第 31 小節大跳至 2 (A4)，第 35 小節落向 5̣ (D4) 提供溫暖內聲部色彩。</p>
+        </div>
+        <div class="guide-box" style="border-color: var(--tenor-color);">
+          <h4 style="color: var(--tenor-color);">🔷 Tenor 男高音</h4>
+          <p>音域 D3~G4。第 1 頁「與我同在」插音；第 2 頁與 Melody 輪唱呼應；第 3 頁第 42 小節迎來男聲頂峰高音 1̇ (G4)，氣息飽滿直通頭腔！</p>
+        </div>
+        <div class="guide-box" style="border-color: var(--bass-color);">
+          <h4 style="color: var(--bass-color);">🌲 Bass 男低音</h4>
+          <p>音域 F#2~A2。第 3 頁大合唱為全體基石；第 35 與 43 小節關鍵下行導音 7̣ (F#2)，唱準導音能完美托住全曲和聲！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BARS = [{"num": 1, "page": 1, "sec": "verse", "chord": "G", "lyrics": "以 馬 內 利 ， 神 與 我 們", "melody": "5̣ 1  7̣ 5̣  5̣ 3  4 5", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "D4", "d": "5̣", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "D4", "d": "5̣", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "D5", "d": "5", "b": 3.5, "dur": 0.5}], "tip": "主旋律平穩進入，音準咬字清晰"}, {"num": 2, "page": 1, "sec": "verse", "chord": "Am", "lyrics": "同 在 ， (Tenor: 與我同在)", "melody": "5̣. 4̣  4̣ — — —", "alto": "—", "tenor": "— — 4 4 1 2 (與我同在)", "bass": "—", "notes": [{"part": "m", "p": "D4", "d": "5̣.", "b": 0.0, "dur": 0.75}, {"part": "m", "p": "C4", "d": "4̣", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "C4", "d": "4̣", "b": 1.0, "dur": 3.0}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 0.33}, {"part": "t", "p": "C4", "d": "4", "b": 2.33, "dur": 0.33}, {"part": "t", "p": "G3", "d": "1", "b": 2.67, "dur": 0.33}, {"part": "t", "p": "A3", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "Tenor 第 3 拍半三連音插音「與我同在」"}, {"num": 3, "page": 1, "sec": "verse", "chord": "Dsus4 → D", "lyrics": "榮 美 君 王 ， 我 心 向 祢", "melody": "4̣ 1  7̣ 6̣  6̣ 2  3 4", "alto": "—", "tenor": "— — 4 5 6 (或 Hm)", "bass": "—", "notes": [{"part": "m", "p": "C4", "d": "4̣", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "E4", "d": "6", "b": 3.0, "dur": 1.0}], "tip": "Melody 向下跳躍再上行推進"}, {"num": 4, "page": 1, "sec": "verse", "chord": "C/G → G", "lyrics": "歌 唱 ；", "melody": "4̣. 3̣  3̣ — — —", "alto": "—", "tenor": "6. 5 4 5 —", "bass": "—", "notes": [{"part": "m", "p": "C4", "d": "4̣.", "b": 0.0, "dur": 0.75}, {"part": "m", "p": "B3", "d": "3̣", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "B3", "d": "3̣", "b": 1.0, "dur": 3.0}, {"part": "t", "p": "E4", "d": "6.", "b": 0.0, "dur": 0.75}, {"part": "t", "p": "D4", "d": "5", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "C4", "d": "4", "b": 1.0, "dur": 0.25}, {"part": "t", "p": "D4", "d": "5", "b": 1.25, "dur": 2.75}], "tip": "Tenor 附點襯底滑音裝飾"}, {"num": 5, "page": 1, "sec": "verse", "chord": "G/B", "lyrics": "以 馬 內 利 ， 風 雨 中 有", "melody": "5̣ 1  7̣ 5̣  5̣ 3  4 5", "alto": "—", "tenor": "3 — 3 — (Hm Hm)", "bass": "—", "notes": [{"part": "m", "p": "D4", "d": "5̣", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "D4", "d": "5̣", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "D5", "d": "5", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 2.0}, {"part": "t", "p": "B3", "d": "3", "b": 2.0, "dur": 2.0}], "tip": "Tenor 柔和蜂鳴 Hm 襯托氣氛"}, {"num": 6, "page": 1, "sec": "verse", "chord": "C", "lyrics": "盼 望 ， (Tenor: 有盼望)", "melody": "5̣. 4̣  6̣ — — —", "alto": "—", "tenor": "1̇ . 5 6 — (有盼望)", "bass": "—", "notes": [{"part": "m", "p": "D4", "d": "5̣.", "b": 0.0, "dur": 0.75}, {"part": "m", "p": "C4", "d": "4̣", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 1.0, "dur": 3.0}, {"part": "t", "p": "G4", "d": "1̇ .", "b": 0.0, "dur": 0.75}, {"part": "t", "p": "D4", "d": "5", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "E4", "d": "6", "b": 1.0, "dur": 3.0}], "tip": "Tenor 高音 G4「有盼望」清亮回應"}, {"num": 7, "page": 1, "sec": "verse", "chord": "C/D", "lyrics": "榮 耀 同 在 ， 平 靜 安", "melody": "5̣ 1  7̣ 6̣  6̣ 7̣  1 2", "alto": "—", "tenor": "5 — — — (嗚) — 5 5 2 (平靜安)", "bass": "—", "notes": [{"part": "m", "p": "D4", "d": "5̣", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 0.0, "dur": 2.0}, {"part": "t", "p": "D4", "d": "5", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "同音階推進，準備進入副歌"}, {"num": 8, "page": 1, "sec": "verse", "chord": "G", "lyrics": "祥 。", "melody": "1 — — —", "alto": "—", "tenor": "3 — — —", "bass": "—", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}], "tip": "全音符穩定落回主音"}, {"num": 9, "page": 1, "sec": "chorus1", "chord": "G", "lyrics": "榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}], "tip": "副歌主題第 1 句，切分音符推進"}, {"num": 10, "page": 1, "sec": "chorus1", "chord": "Am", "lyrics": "榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}], "tip": "落向 6̣ (E4)，Am 小調和聲色彩"}, {"num": 11, "page": 1, "sec": "chorus1", "chord": "D", "lyrics": "祢 的 大 能 無 人 能 及 。", "melody": "2 1 2 2 2  4. 3 3 2", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "B4", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "B4", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.5, "dur": 0.5}], "tip": "「無人」大跳至高音 4 (C5)"}, {"num": 12, "page": 1, "sec": "chorus1", "chord": "G", "lyrics": "及 。", "melody": "3 — — —", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 4.0}], "tip": "全音符長音"}, {"num": 13, "page": 1, "sec": "chorus1", "chord": "G", "lyrics": "聖 哉 聖 哉 聖 哉 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "—", "tenor": "—", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}], "tip": "「聖哉聖哉」深情敬拜"}, {"num": 14, "page": 1, "sec": "chorus1", "chord": "Am", "lyrics": "聖 哉 聖 哉 聖 哉 ， (Tenor: 聖哉聖哉)", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "—", "tenor": "— — 3. 2 2 1 (聖哉聖哉)", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "B3", "d": "3.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "A3", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 3.5, "dur": 0.5}], "tip": "Tenor 於後半拍加入複調呼應"}, {"num": 15, "page": 1, "sec": "chorus1", "chord": "C/D → D", "lyrics": "暴 風 雨 中 單 單 仰 望 祢", "melody": "2 1 2 2 2 2 3 2 1", "alto": "—", "tenor": "2 2 2 4 5 (聖哉 嗚)", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 1.0}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 1.0}, {"part": "t", "p": "D4", "d": "5", "b": 3.0, "dur": 1.0}], "tip": "全句句尾自然減慢導向主和弦"}, {"num": 16, "page": 1, "sec": "chorus1", "chord": "G", "lyrics": "祢 。", "melody": "1 — — —", "alto": "—", "tenor": "3 — — —", "bass": "—", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}], "tip": "第 1 頁結束，進入間奏"}, {"num": 17, "page": 2, "sec": "break1", "chord": "G", "lyrics": "[ 間 奏 Music Break ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "鋼琴樂團過渡間奏"}, {"num": 18, "page": 2, "sec": "break1", "chord": "Em", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "和弦進行 Em"}, {"num": 19, "page": 2, "sec": "break1", "chord": "C", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "和弦進行 C"}, {"num": 20, "page": 2, "sec": "break1", "chord": "D", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "屬和弦準備進入輪唱"}, {"num": 21, "page": 2, "sec": "call_response", "chord": "G", "lyrics": "Melody: 榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "—", "tenor": "— — — — (休止)", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}], "tip": "Melody 女聲先領唱「榮耀榮耀」"}, {"num": 22, "page": 2, "sec": "call_response", "chord": "Am", "lyrics": "Tenor: 榮 耀 榮 耀 榮 耀 ，", "melody": "— — — — (休止)", "alto": "—", "tenor": "3 2 2 2 1  1. 6̣ 6̣", "bass": "—", "notes": [{"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "E3", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "E3", "d": "6̣", "b": 3.0, "dur": 1.0}], "tip": "Tenor 男聲輪唱回應"}, {"num": 23, "page": 2, "sec": "call_response", "chord": "D", "lyrics": "齊唱: 祢 的 大 能 無 人 能 及 。", "melody": "2 1 2 2 2  4. 3 3 2", "alto": "—", "tenor": "2 1 2 2 2  4. 3 3 2 (八度齊唱)", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "B4", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "B4", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "B3", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "B3", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 3.5, "dur": 0.5}], "tip": "Melody 與 Tenor 八度緊密齊唱"}, {"num": 24, "page": 2, "sec": "call_response", "chord": "G", "lyrics": "及 。", "melody": "3 — — —", "alto": "—", "tenor": "3 — — —", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}], "tip": "八度長音延留"}, {"num": 25, "page": 2, "sec": "call_response", "chord": "G", "lyrics": "Tenor: 聖 哉 聖 哉 聖 哉 ， (Melody: 嗚)", "melody": "— — — 3 (嗚)", "alto": "—", "tenor": "3 2 2 2 1  1. 5̣ 5̣", "bass": "—", "notes": [{"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "D3", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "D3", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "m", "p": "B4", "d": "3", "b": 3.5, "dur": 0.5}], "tip": "此處改為 Tenor 先領唱，Melody 第 4 拍後插音「嗚」"}, {"num": 26, "page": 2, "sec": "call_response", "chord": "Am", "lyrics": "Melody: 聖 哉 聖 哉 聖 哉 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "—", "tenor": "— — — —", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}], "tip": "Melody 回應「聖哉聖哉」"}, {"num": 27, "page": 2, "sec": "call_response", "chord": "C/D → D", "lyrics": "齊唱: 暴 風 雨 中 單 單 仰 望 祢", "melody": "2 1 2 2 2 2 3 2 1", "alto": "—", "tenor": "2 1 2 2 2 2 3 2 1 (八度齊唱)", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 3.5, "dur": 0.5}], "tip": "八度齊唱堅定宣告"}, {"num": 28, "page": 2, "sec": "call_response", "chord": "G", "lyrics": "祢 。", "melody": "1 — — —", "alto": "—", "tenor": "1 — — —", "bass": "—", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "G3", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "第 2 頁結束，即將爆發四部大合唱！"}, {"num": 29, "page": 3, "sec": "satb1", "chord": "G", "lyrics": "榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "1 7̣ 7̣ 7̣ 6̣  5̣. 3̣ 3̣", "tenor": "— — 3 2 2 1 1 (榮耀榮耀)", "bass": "1 1 1 1 1  1. 1 1", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "B3", "d": "3̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "B3", "d": "3̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "B3", "d": "3", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 2.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "G3", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "G2", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 3.0, "dur": 1.0}], "tip": "四部合唱啟動！Alto 內聲部與 Bass 根音齊入"}, {"num": 30, "page": 3, "sec": "satb1", "chord": "Am", "lyrics": "榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "1 6̣ 6̣ 6̣ 6̣  6̣. 4̣ 4̣", "tenor": "2 — 2 — (榮 耀)", "bass": "2 2 2 2 2  2. 2 2", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "C4", "d": "4̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "C4", "d": "4̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 2.0}, {"part": "t", "p": "A3", "d": "2", "b": 2.0, "dur": 2.0}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "Alto 下潛至 4̣ (C4)，Tenor 唱長音「榮 耀」"}, {"num": 31, "page": 3, "sec": "satb1", "chord": "D", "lyrics": "祢 的 榮 美 無 人 能 及 。", "melody": "2 1 2 2 2  4. 3 3 2", "alto": "7̣ 6̣ 7̣ 7̣ 7̣  2. 1 1 7̣", "tenor": "2 1 2 2 2 — — — (祢的榮美)", "bass": "2 2 2 2 2  2. 2 2 2", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "B4", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "B4", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "A4", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "G4", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "G4", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.5, "dur": 2.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 3.5, "dur": 0.5}], "tip": "手寫譜詞改為「祢的榮美」，Alto 大跳 2 (A4)"}, {"num": 32, "page": 3, "sec": "satb1", "chord": "G", "lyrics": "及 。 (Tenor: 無人能)", "melody": "3 — — —", "alto": "1 — — —", "tenor": "— — 6. 5 5 4 (無人能)", "bass": "1 — — —", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 4.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "E4", "d": "6.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "D4", "d": "5", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "D4", "d": "5", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "Tenor 於第 3 拍卡位插音「無人能」，連線至下一小節"}, {"num": 33, "page": 3, "sec": "satb1", "chord": "G", "lyrics": "聖 哉 聖 哉 聖 哉 ， (Tenor: 及)", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "1 7̣ 7̣ 7̣ 6̣  5̣. 3̣ 3̣", "tenor": "4 — — — (及)", "bass": "1 1 1 1 1  1. 1 1", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "B3", "d": "3̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "B3", "d": "3̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "C4", "d": "4", "b": 0.0, "dur": 4.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "G2", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 3.0, "dur": 1.0}], "tip": "Tenor 延持 4 (C4)「及」，Melody/Alto/Bass 唱聖哉"}, {"num": 34, "page": 3, "sec": "satb1", "chord": "Am", "lyrics": "聖 哉 聖 哉 聖 哉 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "1 6̣ 6̣ 6̣ 6̣  6̣. 4̣ 4̣", "tenor": "3 2 2 2 1  1. 1 1", "bass": "2 2 2 2 2  2. 2 2", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "C4", "d": "4̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "C4", "d": "4̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "G3", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "G3", "d": "1", "b": 3.0, "dur": 1.0}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "四部整齊咬字「聖哉聖哉」"}, {"num": 35, "page": 3, "sec": "satb1", "chord": "C/D → D", "lyrics": "榮 耀 光 中 單 單 仰 望 祢", "melody": "2 1 2 2 2 2 3 2 1", "alto": "6̣ 5̣ 6̣ 6̣ 7̣ 7̣ 1 7̣ 5̣", "tenor": "2 — 4 5 4 3 (嗚 單單仰望)", "bass": "1 1 1 1 1  7̣ 7̣ 7̣ 7̣", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 2.0, "dur": 0.5}, {"part": "a", "p": "G4", "d": "1", "b": 2.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 3.0, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 2.0}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 2.0, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 2.5, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 3.0, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 3.5, "dur": 0.5}], "tip": "Bass 關鍵下行半音 7̣ (F#2)，托住整體和聲"}, {"num": 36, "page": 3, "sec": "satb1", "chord": "G", "lyrics": "祢 。", "melody": "1 — — —", "alto": "5̣ — — —", "tenor": "3 — — —", "bass": "1 — — —", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "a", "p": "D4", "d": "5̣", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "全體四部完美大三和弦收束"}, {"num": 37, "page": 3, "sec": "satb2", "chord": "G", "lyrics": "榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "1 7̣ 7̣ 7̣ 6̣  5̣. 3̣ 3̣", "tenor": "— — — — (休止)", "bass": "1 1 1 1 1  1. 1 1", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "B3", "d": "3̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "B3", "d": "3̣", "b": 3.0, "dur": 1.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "G2", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 3.0, "dur": 1.0}], "tip": "高潮段再啟，情緒更加飽滿"}, {"num": 38, "page": 3, "sec": "satb2", "chord": "Am", "lyrics": "榮 耀 榮 耀 榮 耀 ， (Tenor: Ah Ah Ah)", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "1 6̣ 6̣ 6̣ 6̣  6̣. 4̣ 4̣", "tenor": "— — 5 5 4 3 5 4 (Ah Ah Ah)", "bass": "2 2 2 2 2  2. 2 2", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "C4", "d": "4̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "C4", "d": "4̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "D4", "d": "5", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.25}, {"part": "t", "p": "C4", "d": "4", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "B3", "d": "3", "b": 3.0, "dur": 0.25}, {"part": "t", "p": "D4", "d": "5", "b": 3.25, "dur": 0.25}, {"part": "t", "p": "C4", "d": "4", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "Tenor 華麗琶音「Ah~ Ah~ Ah~」襯底"}, {"num": 39, "page": 3, "sec": "satb2", "chord": "D", "lyrics": "祢 的 榮 美 無 人 能 及 。", "melody": "2 1 2 2 2  4. 3 3 2", "alto": "7̣ 6̣ 7̣ 7̣ 7̣  2. 1 1 7̣", "tenor": "— — — — (休止)", "bass": "2 2 2 2 2  2. 2 2 2", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "C5", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "B4", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "B4", "d": "3", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "A4", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "G4", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "G4", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 3.5, "dur": 0.5}], "tip": "和聲張力推向最高峰"}, {"num": 40, "page": 3, "sec": "satb2", "chord": "G", "lyrics": "及 。 (Tenor: 無人能及)", "melody": "3 — (插音: 7̣ 1 2 1 4 3)", "alto": "1 — — —", "tenor": "3 4 5 3 6 5 (無人能及)", "bass": "1 — — —", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 2.0}, {"part": "m", "p": "F#4", "d": "7̣", "b": 2.0, "dur": 0.33}, {"part": "m", "p": "G4", "d": "1", "b": 2.33, "dur": 0.33}, {"part": "m", "p": "A4", "d": "2", "b": 2.67, "dur": 0.33}, {"part": "m", "p": "G4", "d": "1", "b": 3.0, "dur": 0.33}, {"part": "m", "p": "C5", "d": "4", "b": 3.33, "dur": 0.33}, {"part": "m", "p": "B4", "d": "3", "b": 3.67, "dur": 0.33}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 0.5, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "E4", "d": "6", "b": 2.0, "dur": 1.0}, {"part": "t", "p": "D4", "d": "5", "b": 3.0, "dur": 1.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "Tenor 完整唱出「無人能及」，連線至下一小節 5 (D4)"}, {"num": 41, "page": 3, "sec": "satb2", "chord": "G", "lyrics": "聖 哉 聖 哉 聖 哉 ， (Tenor: 及)", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "1 7̣ 7̣ 7̣ 6̣  5̣. 3̣ 3̣", "tenor": "5 — — — (及)", "bass": "1 1 1 1 1  1. 1 1", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "B3", "d": "3̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "B3", "d": "3̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "D4", "d": "5", "b": 0.0, "dur": 4.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "G2", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 3.0, "dur": 1.0}], "tip": "Tenor 延持 5 (D4)，準備下一小節的大爆發"}, {"num": 42, "page": 3, "sec": "satb2", "chord": "Am", "lyrics": "★ 全曲最高峰：聖 哉 聖 哉 聖 哉 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "1 6̣ 6̣ 6̣ 6̣  6̣. 4̣ 4̣", "tenor": "1̇ 6 6 6 4  4. 3 3 (男聲頂峰高音 1̇ G4!)", "bass": "2 2 2 2 2  2. 2 2", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}, {"part": "a", "p": "G4", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣.", "b": 2.0, "dur": 0.75}, {"part": "a", "p": "C4", "d": "4̣", "b": 2.75, "dur": 0.25}, {"part": "a", "p": "C4", "d": "4̣", "b": 3.0, "dur": 1.0}, {"part": "t", "p": "G4", "d": "1̇", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "E4", "d": "6", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "E4", "d": "6", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "E4", "d": "6", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "B3", "d": "3", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "B3", "d": "3", "b": 3.0, "dur": 1.0}, {"part": "b", "p": "A2", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "A2", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "b", "p": "A2", "d": "2", "b": 2.75, "dur": 0.25}, {"part": "b", "p": "A2", "d": "2", "b": 3.0, "dur": 1.0}], "tip": "★ 全曲情緒頂峰！Tenor 迎來男聲最高音 1̇ (G4)，混聲直通頭腔！"}, {"num": 43, "page": 3, "sec": "satb2", "chord": "C/D → D", "lyrics": "榮 耀 光 中 單 單 仰 望 祢", "melody": "2 1 2 2 2 2 3 2 1", "alto": "6̣ 5̣ 6̣ 6̣ 7̣ 7̣ 1 7̣ 5̣", "tenor": "4 3 4 4 4 4 5 4 3", "bass": "1 1 1 1 1  7̣ 7̣ 7̣ 7̣", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.0, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣", "b": 0.5, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 0.75, "dur": 0.25}, {"part": "a", "p": "E4", "d": "6̣", "b": 1.0, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 1.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 2.0, "dur": 0.5}, {"part": "a", "p": "G4", "d": "1", "b": 2.5, "dur": 0.5}, {"part": "a", "p": "F#4", "d": "7̣", "b": 3.0, "dur": 0.5}, {"part": "a", "p": "D4", "d": "5̣", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "C4", "d": "4", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "C4", "d": "4", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 3.5, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 0.75, "dur": 0.25}, {"part": "b", "p": "G2", "d": "1", "b": 1.0, "dur": 0.5}, {"part": "b", "p": "G2", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 2.0, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 2.5, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 3.0, "dur": 0.5}, {"part": "b", "p": "F#2", "d": "7̣", "b": 3.5, "dur": 0.5}], "tip": "Tenor 完整對位「榮耀光中單單仰望祢」，四部色彩極其豐富"}, {"num": 44, "page": 3, "sec": "satb2", "chord": "G", "lyrics": "祢 。", "melody": "1 — — —", "alto": "5̣ — — —", "tenor": "3 — — —", "bass": "1 — — —", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "a", "p": "D4", "d": "5̣", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}, {"part": "b", "p": "G2", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "四部合唱華麗落幕，進入第 4 頁"}, {"num": 45, "page": 4, "sec": "break2", "chord": "G", "lyrics": "[ 間 奏 Music Break ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "安靜漸弱間奏"}, {"num": 46, "page": 4, "sec": "break2", "chord": "Em", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "沉澱心緒"}, {"num": 47, "page": 4, "sec": "break2", "chord": "C", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "溫暖再現"}, {"num": 48, "page": 4, "sec": "break2", "chord": "D", "lyrics": "[ 間 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "引導至輕柔重現"}, {"num": 49, "page": 4, "sec": "reprise", "chord": "G", "lyrics": "Melody: 榮 耀 榮 耀 榮 耀 ，", "melody": "3 2 2 2 1  1. 5̣ 5̣", "alto": "—", "tenor": "— — — —", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "D4", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "D4", "d": "5̣", "b": 3.0, "dur": 1.0}], "tip": "回歸輕柔對話感"}, {"num": 50, "page": 4, "sec": "reprise", "chord": "Am", "lyrics": "Tenor: 榮 耀 榮 耀 榮 耀 ，", "melody": "— — — —", "alto": "—", "tenor": "3 2 2 2 1  1. 6̣ 6̣", "bass": "—", "notes": [{"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "E3", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "E3", "d": "6̣", "b": 3.0, "dur": 1.0}], "tip": "Tenor 輕聲相應"}, {"num": 51, "page": 4, "sec": "reprise", "chord": "D", "lyrics": "齊唱: 祢 的 大 能 無 人 能 及 。 (第4頁特殊尾音變體)", "melody": "2 1 2 2 2  2. 1 1 7̣", "alto": "—", "tenor": "2 1 2 2 2  2. 1 1 7̣", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "G4", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "G4", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "F#4", "d": "7̣", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "G3", "d": "1", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "G3", "d": "1", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "F#3", "d": "7̣", "b": 3.5, "dur": 0.5}], "tip": "注意第 4 頁特徵：此處改為 2. 1 1 7̣ 下行"}, {"num": 52, "page": 4, "sec": "reprise", "chord": "G", "lyrics": "及 。", "melody": "1 — — —", "alto": "—", "tenor": "1 — — —", "bass": "—", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "G3", "d": "1", "b": 0.0, "dur": 4.0}], "tip": "穩穩收在 1"}, {"num": 53, "page": 4, "sec": "reprise", "chord": "G", "lyrics": "Tenor: 聖 哉 聖 哉 聖 哉 ， (Melody: 嗚)", "melody": "— — — 3 (嗚)", "alto": "—", "tenor": "3 2 2 2 1  1. 5̣ 5̣", "bass": "—", "notes": [{"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "t", "p": "D3", "d": "5̣", "b": 2.75, "dur": 0.25}, {"part": "t", "p": "D3", "d": "5̣", "b": 3.0, "dur": 1.0}, {"part": "m", "p": "B4", "d": "3", "b": 3.5, "dur": 0.5}], "tip": "Tenor 輕聲吟唱聖哉"}, {"num": 54, "page": 4, "sec": "reprise", "chord": "Am", "lyrics": "Melody: 聖 哉 聖 哉 聖 哉 ，", "melody": "3 2 2 2 1  1. 6̣ 6̣", "alto": "—", "tenor": "— — — —", "bass": "—", "notes": [{"part": "m", "p": "B4", "d": "3", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1.", "b": 2.0, "dur": 0.75}, {"part": "m", "p": "E4", "d": "6̣", "b": 2.75, "dur": 0.25}, {"part": "m", "p": "E4", "d": "6̣", "b": 3.0, "dur": 1.0}], "tip": "Melody 聖哉聖哉"}, {"num": 55, "page": 4, "sec": "reprise", "chord": "C/D → D", "lyrics": "暴 風 雨 中 單 單 仰 望 祢", "melody": "2 1 2 2 2 2 3 2 1", "alto": "—", "tenor": "2 1 2 2 2 4 5 4 3", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "m", "p": "A4", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 2.0, "dur": 0.5}, {"part": "m", "p": "B4", "d": "3", "b": 2.5, "dur": 0.5}, {"part": "m", "p": "A4", "d": "2", "b": 3.0, "dur": 0.5}, {"part": "m", "p": "G4", "d": "1", "b": 3.5, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 0.0, "dur": 0.5}, {"part": "t", "p": "G3", "d": "1", "b": 0.5, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 0.75, "dur": 0.25}, {"part": "t", "p": "A3", "d": "2", "b": 1.0, "dur": 0.5}, {"part": "t", "p": "A3", "d": "2", "b": 1.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 2.0, "dur": 0.5}, {"part": "t", "p": "D4", "d": "5", "b": 2.5, "dur": 0.5}, {"part": "t", "p": "C4", "d": "4", "b": 3.0, "dur": 0.5}, {"part": "t", "p": "B3", "d": "3", "b": 3.5, "dur": 0.5}], "tip": "Tenor 唱 4 5 4 3 形成和諧六度和音"}, {"num": 56, "page": 4, "sec": "reprise", "chord": "G", "lyrics": "祢 。", "melody": "1 — — —", "alto": "—", "tenor": "3 — — —", "bass": "—", "notes": [{"part": "m", "p": "G4", "d": "1", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "B3", "d": "3", "b": 0.0, "dur": 4.0}], "tip": "即將進入 Outro 尾聲"}, {"num": 57, "page": 4, "sec": "outro", "chord": "G/C", "lyrics": "結尾延音：Melody: 2 — — — / Tenor: 4 — — —", "melody": "2 — — —", "alto": "—", "tenor": "4 — — —", "bass": "—", "notes": [{"part": "m", "p": "A4", "d": "2", "b": 0.0, "dur": 4.0}, {"part": "t", "p": "C4", "d": "4", "b": 0.0, "dur": 4.0}], "tip": "手寫 Outro 懸浮和聲：Melody 唱 2 (A4)，Tenor 唱 4 (C4) 漸弱"}, {"num": 58, "page": 4, "sec": "outro", "chord": "G", "lyrics": "[ 尾 奏 漸 弱 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "樂器尾奏"}, {"num": 59, "page": 4, "sec": "outro", "chord": "C", "lyrics": "[ 尾 奏 ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "溫柔平息"}, {"num": 60, "page": 4, "sec": "outro", "chord": "G", "lyrics": "[ 全 曲 終 || ]", "melody": "—", "alto": "—", "tenor": "—", "bass": "—", "notes": [], "tip": "最後雙小節線，完美靜止"}];
+    let currentPart = 'b';
+    let bpm = 62.0;
+    let isPlaying = false;
+    let currentBarIdx = 0;
+    let playbackTimeout = null;
+
+    // Pitch table
+    const PITCHES = {
+      'F#2': 92.499, 'G2': 97.999, 'A2': 110.000, 'B2': 123.471, 'C3': 130.813, 'D3': 146.832, 'E3': 164.814, 'F#3': 184.997,
+      'G3': 195.998, 'A3': 220.000, 'B3': 246.942, 'C4': 261.626, 'D4': 293.665, 'E4': 329.628, 'F#4': 369.994, 'G4': 391.995,
+      'A4': 440.000, 'B4': 493.883, 'C5': 523.251, 'D5': 587.330, 'E5': 659.255, 'F#5': 739.989, 'G5': 783.991
+    };
+
+    // Web Audio Context
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Mixer states
+    const volumes = {
+      m: 0.8, a: 0.8, t: 0.8, b: 0.8, chord: 0.4, metro: 0.3
+    };
+    const mutes = {
+      m: false, a: false, t: false, b: false, chord: false, metro: false
+    };
+
+    // Build the Score HTML
+    const SECTIONS = [
+      { id: "p1_verse", name: "第 1 頁：Verse 1 主歌", range: [1, 8], page: "P.1" },
+      { id: "p1_chorus", name: "第 1 頁：Chorus 1 副歌", range: [9, 16], page: "P.1" },
+      { id: "p2_call", name: "第 2 頁：Music Break & Chorus 2 輪唱", range: [17, 28], page: "P.2" },
+      { id: "p3_satb1", name: "第 3 頁：Chorus 3 四部合唱 A", range: [29, 36], page: "P.3" },
+      { id: "p3_satb2", name: "第 3 頁：Chorus 4 四部高潮合唱 B（男聲頂峰高音）", range: [37, 44], page: "P.3" },
+      { id: "p4_reprise", name: "第 4 頁：Music Break, Chorus 5 輪唱重現與結尾", range: [45, 60], page: "P.4" }
+    ];
+
+    function renderScore() {
+      const container = document.getElementById('score-container');
+      container.innerHTML = '';
+
+      SECTIONS.forEach(sec => {
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'section-title';
+        titleDiv.innerHTML = `<span>${sec.name}</span><span class="page-tag">${sec.page}</span>`;
+        container.appendChild(titleDiv);
+
+        const grid = document.createElement('div');
+        grid.className = 'bars-grid';
+
+        const secBars = BARS.filter(b => b.num >= sec.range[0] && b.num <= sec.range[1]);
+        secBars.forEach(b => {
+          const card = document.createElement('div');
+          card.className = 'bar-card';
+          card.id = `bar-card-${b.num}`;
+          card.onclick = () => playFromBar(b.num - 1);
+
+          let voiceLines = '';
+          if (currentPart === 'satb' || currentPart === 'm') {
+            voiceLines += `<div class="voice-line v-m"><span class="v-label">Mel</span><span>${b.melody}</span></div>`;
+          }
+          if (currentPart === 'satb' || currentPart === 'a') {
+            voiceLines += `<div class="voice-line v-a"><span class="v-label">Alt</span><span>${b.alto}</span></div>`;
+          }
+          if (currentPart === 'satb' || currentPart === 't') {
+            voiceLines += `<div class="voice-line v-t"><span class="v-label">Ten</span><span>${b.tenor}</span></div>`;
+          }
+          if (currentPart === 'satb' || currentPart === 'b') {
+            voiceLines += `<div class="voice-line v-b"><span class="v-label">Bas</span><span>${b.bass}</span></div>`;
+          }
+
+          card.innerHTML = `
+            <div class="bar-top">
+              <span class="bar-num">第 ${b.num} 小節</span>
+              <span class="bar-chord">${b.chord}</span>
+            </div>
+            <div class="bar-lyrics">${b.lyrics}</div>
+            ${voiceLines}
+            <div class="bar-tip">${b.tip}</div>
+          `;
+          grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+      });
+    }
+
+    function switchPart(part) {
+      currentPart = part;
+      document.querySelectorAll('.part-tab').forEach(t => {
+        t.className = 'part-tab';
+      });
+      const activeClass = part === 'satb' ? 'active-satb' : `active-${part}`;
+      document.getElementById(`tab-${part}`).classList.add(activeClass);
+
+      // Adjust solo defaults when switching part
+      if (part === 'm') {
+        setPartSolo('m');
+      } else if (part === 'a') {
+        setPartSolo('a');
+      } else if (part === 't') {
+        setPartSolo('t');
+      } else if (part === 'b') {
+        setPartSolo('b');
+      } else {
+        resetMixerDefaults();
+      }
+
+      renderScore();
+    }
+
+    function setPartSolo(target) {
+      ['m', 'a', 't', 'b'].forEach(p => {
+        const slider = document.getElementById(`vol-${p}`);
+        if (p === target) {
+          slider.value = 100;
+          volumes[p] = 1.0;
+        } else {
+          slider.value = 25;
+          volumes[p] = 0.25;
+        }
+      });
+    }
+
+    function resetMixerDefaults() {
+      ['m', 'a', 't', 'b'].forEach(p => {
+        document.getElementById(`vol-${p}`).value = 80;
+        volumes[p] = 0.8;
+      });
+    }
+
+    function updateVols() {
+      volumes.m = parseInt(document.getElementById('vol-m').value) / 100;
+      volumes.a = parseInt(document.getElementById('vol-a').value) / 100;
+      volumes.t = parseInt(document.getElementById('vol-t').value) / 100;
+      volumes.b = parseInt(document.getElementById('vol-b').value) / 100;
+      volumes.chord = parseInt(document.getElementById('vol-chord').value) / 100;
+      volumes.metro = parseInt(document.getElementById('vol-metro').value) / 100;
+    }
+
+    function toggleMute(track) {
+      mutes[track] = !mutes[track];
+      const btn = document.getElementById(`mute-${track}`);
+      if (mutes[track]) {
+        btn.classList.add('muted');
+        btn.textContent = 'Muted';
+      } else {
+        btn.classList.remove('muted');
+        btn.textContent = 'Mute';
+      }
+    }
+
+    function changeSpeed() {
+      bpm = parseFloat(document.getElementById('speed-select').value);
+    }
+
+    // Play tone using Web Audio API
+    function playTone(freq, startTime, duration, amp, type='sine') {
+      if (amp <= 0.001) return;
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      // Envelope
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(amp, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    }
+
+    function playBarAudio(barIdx, barStartTime) {
+      const b = BARS[barIdx];
+      const beatDur = 60.0 / bpm;
+
+      // Metronome
+      if (!mutes.metro && volumes.metro > 0) {
+        for (let beat = 0; beat < 4; beat++) {
+          const t = barStartTime + beat * beatDur;
+          const f = beat === 0 ? 1000 : 700;
+          playTone(f, t, 0.05, volumes.metro * 0.4, 'sine');
+        }
+      }
+
+      // Chord backing
+      if (!mutes.chord && volumes.chord > 0) {
+        const chordPitches = getChordPitches(b.chord);
+        [0, 2].forEach(beat => {
+          const t = barStartTime + beat * beatDur;
+          chordPitches.forEach(p => {
+            if (PITCHES[p]) {
+              playTone(PITCHES[p], t, beatDur * 1.8, volumes.chord * 0.18, 'triangle');
+            }
+          });
+        });
+      }
+
+      // Vocal Notes
+      b.notes.forEach(n => {
+        const part = n.part;
+        if (mutes[part]) return;
+        const vol = volumes[part];
+        if (vol <= 0.01) return;
+        const freq = PITCHES[n.p];
+        if (!freq) return;
+
+        const noteTime = barStartTime + n.b * beatDur;
+        const dur = n.dur * beatDur * 0.94;
+        const oscType = part === 'b' ? 'sawtooth' : (part === 't' ? 'triangle' : 'sine');
+        playTone(freq, noteTime, dur, vol * 0.45, oscType);
+      });
+    }
+
+    function getChordPitches(chord) {
+      if (chord.includes('Am')) return ['A3', 'C4', 'E4'];
+      if (chord.includes('Em')) return ['E3', 'G3', 'B3'];
+      if (chord.includes('C')) return ['C3', 'E4', 'G4'];
+      if (chord.includes('D')) return ['D3', 'F#4', 'A4'];
+      return ['G3', 'B3', 'D4'];
+    }
+
+    function playLoop() {
+      if (!isPlaying) return;
+      if (currentBarIdx >= BARS.length) {
+        stopPlay();
+        return;
+      }
+
+      const ctx = getAudioCtx();
+      const beatDur = 60.0 / bpm;
+      const barDurMs = (4 * beatDur) * 1000;
+
+      // Highlight active bar
+      document.querySelectorAll('.bar-card.active').forEach(c => c.classList.remove('active'));
+      const activeCard = document.getElementById(`bar-card-${BARS[currentBarIdx].num}`);
+      if (activeCard) {
+        activeCard.classList.add('active');
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      playBarAudio(currentBarIdx, ctx.currentTime);
+
+      currentBarIdx++;
+      playbackTimeout = setTimeout(playLoop, barDurMs);
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        stopPlay();
+      } else {
+        isPlaying = true;
+        document.getElementById('btn-play').classList.add('playing');
+        document.getElementById('play-icon').textContent = '⏸';
+        document.getElementById('play-text').textContent = '暫停';
+        playLoop();
+      }
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      if (playbackTimeout) {
+        clearTimeout(playbackTimeout);
+        playbackTimeout = null;
+      }
+      document.getElementById('btn-play').classList.remove('playing');
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '播放全曲';
+      document.querySelectorAll('.bar-card.active').forEach(c => c.classList.remove('active'));
+      currentBarIdx = 0;
+    }
+
+    function playFromBar(idx) {
+      stopPlay();
+      currentBarIdx = idx;
+      togglePlay();
+    }
+
+    function jumpSection() {
+      const val = document.getElementById('sec-select').value;
+      if (val === 'all') {
+        playFromBar(0);
+      } else {
+        const sec = SECTIONS.find(s => s.id === val);
+        if (sec) {
+          playFromBar(sec.range[0] - 1);
+        }
+      }
+    }
+
+    // Init
+    switchPart(currentPart);
+  </script>
+</body>
+</html>
