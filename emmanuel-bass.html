@@ -131,7 +131,13 @@
     }
     .btn-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
+    }
+    button.btn, .bar-card, .part-tab, .btn-mute {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     button.btn {
       padding: 8px 16px;
@@ -158,6 +164,35 @@
     .btn-stop {
       background: #475569;
       color: white;
+    }
+    .btn-test {
+      background: #0f766e;
+      color: #ecfdf5;
+    }
+    .btn-test:hover {
+      background: #115e59;
+    }
+    .audio-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .audio-status.ok {
+      border-color: #065f46;
+      color: #6ee7b7;
+    }
+    .audio-status.warn {
+      border-color: #92400e;
+      color: #fcd34d;
     }
     .select-ctl {
       background: #0f172a;
@@ -370,9 +405,10 @@
             <span id="play-icon">▶</span> <span id="play-text">播放全曲</span>
           </button>
           <button class="btn btn-stop" onclick="stopPlay()">⏹ 停止</button>
+          <button class="btn btn-test" id="btn-test-audio" onclick="testAudio()">🔊 測試聲音</button>
         </div>
 
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <select class="select-ctl" id="sec-select" onchange="jumpSection()">
             <option value="all">📍 全曲連續播放 (60 小節)</option>
             <option value="p1_verse">【頁1】主歌 Verse (m.1-8)</option>
@@ -390,6 +426,12 @@
           </select>
         </div>
       </div>
+
+      <div class="audio-status" id="audio-status">
+        <span id="audio-status-text">音訊引擎：待啟動（iPad 請先點「測試聲音」或「播放全曲」）</span>
+        <span id="audio-session-tag" style="font-size: 11px; opacity: 0.85;"></span>
+      </div>
+      <audio id="ios-unlock-audio" playsinline webkit-playsinline preload="auto" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;"></audio>
 
       <!-- 6-Channel Mixer -->
       <div class="mixer">
@@ -477,6 +519,7 @@
     let isPlaying = false;
     let currentBarIdx = 0;
     let playbackTimeout = null;
+    let playSessionId = 0;
 
     // Pitch table
     const PITCHES = {
@@ -485,16 +528,145 @@
       'A4': 440.000, 'B4': 493.883, 'C5': 523.251, 'D5': 587.330, 'E5': 659.255, 'F#5': 739.989, 'G5': 783.991
     };
 
-    // Web Audio Context
+    // Web Audio Context & iPadOS/iOS Unlock Engine
     let audioCtx = null;
+    let masterGain = null;
+    let compressor = null;
+    let silentWavUrl = null;
+    const activeOscillators = new Set();
+
+    function setPlaybackAudioSession() {
+      try {
+        if ('audioSession' in navigator && navigator.audioSession) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) {}
+    }
+
+    function ensureSilentWavUrl() {
+      if (silentWavUrl) return silentWavUrl;
+      // Build a valid 0.1s mono 16-bit PCM silent WAV (22050 Hz)
+      const sampleRate = 22050;
+      const numSamples = 2205;
+      const dataSize = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      silentWavUrl = URL.createObjectURL(blob);
+      return silentWavUrl;
+    }
+
+    function initIosAudioElement() {
+      const audioEl = document.getElementById('ios-unlock-audio');
+      if (audioEl && !audioEl.src) {
+        audioEl.src = ensureSilentWavUrl();
+      }
+      return audioEl;
+    }
+
+    function updateAudioStatusUI() {
+      const box = document.getElementById('audio-status');
+      const textEl = document.getElementById('audio-status-text');
+      const tagEl = document.getElementById('audio-session-tag');
+      if (!box || !textEl || !tagEl) return;
+
+      const sessionType = ('audioSession' in navigator && navigator.audioSession)
+        ? `audioSession: ${navigator.audioSession.type}`
+        : 'WebAudio';
+      tagEl.textContent = sessionType;
+
+      if (!audioCtx) {
+        box.className = 'audio-status';
+        textEl.textContent = '音訊引擎：待啟動（iPad 請點「測試聲音」或「播放全曲」）';
+        return;
+      }
+
+      const st = audioCtx.state;
+      if (st === 'running') {
+        box.className = 'audio-status ok';
+        textEl.textContent = '音訊引擎：✅ 已解鎖運行中 (running)';
+      } else {
+        box.className = 'audio-status warn';
+        textEl.textContent = `音訊引擎：⚠️ 尚未啟用 (${st})，請再點一次「測試聲音」或改用 Safari 開啟`;
+      }
+    }
+
     function getAudioCtx() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+        compressor.connect(audioCtx.destination);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(1.15, audioCtx.currentTime);
+        masterGain.connect(compressor);
+
+        audioCtx.onstatechange = updateAudioStatusUI;
       }
       return audioCtx;
+    }
+
+    // Must be called synchronously inside a user tap/click handler for iPadOS/iOS WebKit
+    function unlockAudioSync() {
+      setPlaybackAudioSession();
+
+      const audioEl = initIosAudioElement();
+      if (audioEl) {
+        try {
+          const playRet = audioEl.play();
+          if (playRet && typeof playRet.catch === 'function') {
+            playRet.catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      const ctx = getAudioCtx();
+
+      // Play a 1-sample silent buffer synchronously to unlock WebKit audio hardware
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(masterGain);
+        src.start(0);
+      } catch (e) {}
+
+      let resumePromise = Promise.resolve(ctx);
+      if (ctx.state !== 'running') {
+        try {
+          resumePromise = ctx.resume().then(() => {
+            updateAudioStatusUI();
+            return ctx;
+          }).catch(() => {
+            updateAudioStatusUI();
+            return ctx;
+          });
+        } catch (e) {
+          updateAudioStatusUI();
+        }
+      } else {
+        updateAudioStatusUI();
+      }
+      return resumePromise;
     }
 
     // Mixer states
@@ -634,6 +806,14 @@
       bpm = parseFloat(document.getElementById('speed-select').value);
     }
 
+    function stopAllActiveNodes() {
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); } catch (e) {}
+        try { osc.disconnect(); } catch (e) {}
+      });
+      activeOscillators.clear();
+    }
+
     // Play tone using Web Audio API
     function playTone(freq, startTime, duration, amp, type='sine') {
       if (amp <= 0.001) return;
@@ -643,15 +823,25 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
 
+      const safeDur = Math.max(duration, 0.04);
+      const attack = Math.min(0.02, safeDur * 0.3);
+      const endTime = startTime + safeDur;
+
       // Envelope
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(amp, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      gain.gain.linearRampToValueAtTime(amp, startTime + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterGain);
+      activeOscillators.add(osc);
+      osc.onended = () => {
+        activeOscillators.delete(osc);
+        try { osc.disconnect(); } catch (e) {}
+        try { gain.disconnect(); } catch (e) {}
+      };
       osc.start(startTime);
-      osc.stop(startTime + duration);
+      osc.stop(endTime + 0.01);
     }
 
     function playBarAudio(barIdx, barStartTime) {
@@ -704,16 +894,30 @@
       return ['G3', 'B3', 'D4'];
     }
 
-    function playLoop() {
-      if (!isPlaying) return;
+    async function playLoop(mySession, resumePromise, scheduledStartTime) {
+      if (!isPlaying || mySession !== playSessionId) return;
       if (currentBarIdx >= BARS.length) {
         stopPlay();
         return;
       }
 
       const ctx = getAudioCtx();
+      if (resumePromise) {
+        await resumePromise;
+      }
+      if (ctx.state !== 'running') {
+        try { await ctx.resume(); } catch (e) {}
+      }
+      updateAudioStatusUI();
+
+      if (!isPlaying || mySession !== playSessionId) return;
+
       const beatDur = 60.0 / bpm;
-      const barDurMs = (4 * beatDur) * 1000;
+      const barDurSec = 4 * beatDur;
+      const now = ctx.currentTime;
+      const barStartTime = scheduledStartTime === null
+        ? now + 0.06
+        : Math.max(now + 0.03, scheduledStartTime);
 
       // Highlight active bar
       document.querySelectorAll('.bar-card.active').forEach(c => c.classList.remove('active'));
@@ -723,30 +927,53 @@
         activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      playBarAudio(currentBarIdx, ctx.currentTime);
+      playBarAudio(currentBarIdx, barStartTime);
 
       currentBarIdx++;
-      playbackTimeout = setTimeout(playLoop, barDurMs);
+      const nextStart = barStartTime + barDurSec;
+      const delayMs = Math.max(20, (nextStart - ctx.currentTime - 0.06) * 1000);
+      playbackTimeout = setTimeout(() => playLoop(mySession, null, nextStart), delayMs);
+    }
+
+    function startPlaybackFromCurrent() {
+      const mySession = ++playSessionId;
+      const resumePromise = unlockAudioSync();
+      isPlaying = true;
+      document.getElementById('btn-play').classList.add('playing');
+      document.getElementById('play-icon').textContent = '⏸';
+      document.getElementById('play-text').textContent = '暫停';
+      playLoop(mySession, resumePromise, null);
+    }
+
+    function pausePlay() {
+      isPlaying = false;
+      playSessionId++;
+      if (playbackTimeout) {
+        clearTimeout(playbackTimeout);
+        playbackTimeout = null;
+      }
+      stopAllActiveNodes();
+      document.getElementById('btn-play').classList.remove('playing');
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = currentBarIdx > 0 ? '繼續播放' : '播放全曲';
     }
 
     function togglePlay() {
       if (isPlaying) {
-        stopPlay();
+        pausePlay();
       } else {
-        isPlaying = true;
-        document.getElementById('btn-play').classList.add('playing');
-        document.getElementById('play-icon').textContent = '⏸';
-        document.getElementById('play-text').textContent = '暫停';
-        playLoop();
+        startPlaybackFromCurrent();
       }
     }
 
     function stopPlay() {
       isPlaying = false;
+      playSessionId++;
       if (playbackTimeout) {
         clearTimeout(playbackTimeout);
         playbackTimeout = null;
       }
+      stopAllActiveNodes();
       document.getElementById('btn-play').classList.remove('playing');
       document.getElementById('play-icon').textContent = '▶';
       document.getElementById('play-text').textContent = '播放全曲';
@@ -757,7 +984,7 @@
     function playFromBar(idx) {
       stopPlay();
       currentBarIdx = idx;
-      togglePlay();
+      startPlaybackFromCurrent();
     }
 
     function jumpSection() {
@@ -771,6 +998,42 @@
         }
       }
     }
+
+    async function testAudio() {
+      const resumePromise = unlockAudioSync();
+      const ctx = getAudioCtx();
+      try {
+        await resumePromise;
+        if (ctx.state !== 'running') {
+          await ctx.resume();
+        }
+      } catch (e) {}
+      updateAudioStatusUI();
+      const t = ctx.currentTime + 0.05;
+      playTone(391.995, t, 0.22, 0.45, 'triangle');       // G4
+      playTone(493.883, t + 0.18, 0.22, 0.45, 'triangle'); // B4
+      playTone(587.330, t + 0.36, 0.45, 0.50, 'triangle'); // D5
+      playTone(97.999,  t, 0.75, 0.45, 'sawtooth');        // G2 Bass
+    }
+
+    // Pre-configure iOS audio session & silent WAV, and unlock on first gesture
+    setPlaybackAudioSession();
+    initIosAudioElement();
+    updateAudioStatusUI();
+    document.addEventListener('touchend', () => {
+      if (!audioCtx || audioCtx.state !== 'running') {
+        unlockAudioSync();
+      }
+    }, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && audioCtx) {
+        if (isPlaying && audioCtx.state !== 'running') {
+          audioCtx.resume().then(updateAudioStatusUI).catch(updateAudioStatusUI);
+        } else {
+          updateAudioStatusUI();
+        }
+      }
+    });
 
     // Init
     switchPart(currentPart);
