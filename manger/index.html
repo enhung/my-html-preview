@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103f38">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="《遙遠馬槽裡》HTBB 2021 司琴與領唱排練。跟著樂譜練習，切換鋼琴與旋律，逐句慢練。">
+<meta property="og:title" content="遙遠馬槽裡 · Away in a Manger">
+<meta property="og:description" content="聖誕敬拜｜同步琴譜、歌詞與分軌練習">
+<title>遙遠馬槽裡 ｜ 司琴與領唱練習</title>
+<link rel="icon" href="star.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="player.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
+<defs>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m19 5-11 7 11 7ZM5 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="m15 2 4 4-4 4M19 6H7a4 4 0 0 0-4 4v2m6 10-4-4 4-4m-4 4h12a4 4 0 0 0 4-4v-2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5v14h14v-5"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap head">
+<div class="intro">
+<div class="kicker"><img src="star.svg" width="23" height="23" alt="">聖誕敬拜 <i></i> 司琴與領唱練習</div>
+<h1>遙遠馬槽裡 <em lang="en">Away in a Manger</em></h1>
+</div>
+<div class="actions">
+<a href="files/Manger_HTBB_Piano.pdf" target="_blank" rel="noopener"><svg><use href="#i-book"/></svg>看琴譜</a>
+<button id="share"><svg><use href="#i-copy"/></svg>複製分享連結</button></div>
+</div></header>
+<main class="wrap">
+<section class="desk" aria-label="樂譜播放器">
+<div class="top">
+<div id="tracks" role="group" aria-label="選擇音軌">
+<button data-track="0" aria-pressed="false">原唱</button>
+<button data-track="1" aria-pressed="true">旋律＋鋼琴</button>
+<button data-track="2" aria-pressed="false">純鋼琴</button>
+<button data-track="3" aria-pressed="false">主旋律</button>
+</div>
+<label class="sel phrase"><select id="sec" aria-label="跳至指定樂句"><option>載入樂句…</option></select><svg><use href="#i-down"/></svg></label>
+</div>
+<div class="sub"><span id="where">前奏　·　第 1 小節</span>
+<div class="stats"><span id="key">C 大調</span><i></i><span>3/4</span><i></i><span>♩ 110</span><button id="zoom" aria-pressed="false"><svg><use href="#i-zoom"/></svg><span>放大</span></button></div>
+</div>
+<div class="viewport" id="viewport"><div id="score" title="點選譜面跳至該拍">
+<div id="staff"><img id="sheet" alt="" draggable="false"><div id="cursor"></div></div>
+</div></div>
+<div class="lyrics">
+<div id="cue" lang="zh-Hans">前奏</div>
+<div id="up"><span>下一句</span><span id="nextText" lang="zh-Hans">在遥远马槽里　无枕也无床</span></div>
+</div>
+<div class="player">
+<div class="timeline"><time id="clock">0:00</time><div class="rail"><div id="ticks"></div><input id="seek" aria-label="播放進度" type="range" min="0" max="167.21" step="0.001" value="0"></div><time>2:47</time></div>
+<div class="buttons">
+<label class="sel rate"><select id="speed" aria-label="速度"><option value=".6">60%</option><option value=".75">75%</option><option value=".85">85%</option><option value="1" selected>原速</option></select><svg><use href="#i-down"/></svg></label>
+<div class="transport"><button id="prev" title="上一句" aria-label="上一句"><svg><use href="#i-prev"/></svg></button>
+<button id="play" aria-label="播放" disabled><svg><use id="playIcon" href="#i-play"/></svg></button>
+<button id="next" title="下一句" aria-label="下一句"><svg><use href="#i-prev"/></svg></button></div>
+<button id="loop" aria-pressed="false"><svg><use href="#i-loop"/></svg>反覆<span>本句</span></button>
+</div>
+</div>
+<div id="notice" role="status" hidden></div>
+<noscript>請開啟瀏覽器的 JavaScript 功能使用播放器，也可以直接下載下方琴譜與音檔。</noscript>
+</section>
+<div class="shortcuts" aria-label="快速跳轉"><b>跳至</b><button data-pos="1">第一節</button><button data-pos="6">第二節</button><button data-pos="12">升調</button><button data-pos="13">第三節</button><button data-pos="16">三次阿門</button><button data-pos="19">尾奏</button></div>
+<section class="downloads" aria-label="檔案下載">
+<h2>排練檔案</h2>
+<div class="files">
+<a href="files/Manger_HTBB_Piano.pdf" download><span>司琴譜 <small>PDF · 4 頁</small></span><svg><use href="#i-download"/></svg></a>
+<a href="files/Manger_HTBB_Guide.mp3" download><span>旋律＋鋼琴 <small>MP3</small></span><svg><use href="#i-download"/></svg></a>
+<a href="files/Manger_HTBB_Piano.mp3" download><span>純鋼琴 <small>MP3</small></span><svg><use href="#i-download"/></svg></a>
+<a href="files/Manger_HTBB_Melody.mp3" download><span>主旋律 <small>MP3</small></span><svg><use href="#i-download"/></svg></a>
+<a href="files/Manger_HTBB.musicxml" download><span>可編輯樂譜 <small>MusicXML</small></span><svg><use href="#i-download"/></svg></a>
+<a href="files/Manger_HTBB.mid" download><span>分軌與歌詞 <small>MIDI</small></span><svg><use href="#i-download"/></svg></a>
+</div>
+<div class="offline"><div><b>離線對照播放器</b><p id="offlineInfo">下載 HTML 後可用瀏覽器開啟，沒有網路也能練習。</p></div><button id="offline"><svg><use href="#i-download"/></svg>下載離線版</button></div>
+<div id="saveStatus" role="status" hidden></div>
+</section>
+<footer><span>依 HTBB 2021 敬拜錄音改編，供同工排練。主唱的滑音與換氣以原唱為準。</span>
+<a href="https://youtu.be/Du8qxeUIcdM" target="_blank" rel="noopener noreferrer">YouTube 原唱<svg><use href="#i-link"/></svg></a></footer>
+</main>
+<dialog id="dialog"><form method="dialog"><h2 id="modalTitle"></h2><p id="explain"></p>
+<input id="url" aria-label="練習連結" readonly hidden><input type="file" id="file" accept="audio/*" aria-label="本機音檔" hidden>
+<button>關閉</button></form></dialog>
+</body></html>
