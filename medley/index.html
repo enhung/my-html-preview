@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聖誕組曲｜司琴練習</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f1e9;color:#173c36;font:16px/1.65 system-ui,sans-serif}header{background:#123e36;color:#fff4db;padding:32px 20px}main,header>div{max-width:900px;margin:auto}main{padding:18px}h1{line-height:1.3;margin:10px 0}section{background:white;border-radius:16px;padding:22px;margin-bottom:16px}button,a{color:#08665a}button{border:1px solid #9db8ae;border-radius:9px;padding:9px 14px;background:white;font:inherit;cursor:pointer}button.active{background:#126859;color:white}audio{width:100%;margin:12px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #d5e0db}a{overflow-wrap:anywhere}small{color:#55716a}.buttons{display:flex;flex-wrap:wrap;gap:7px}</style>
+<header><div>✷ 聖誕敬拜 · 兩首合一</div><h1>遙遠馬槽裡 × 是為了愛</h1><div>司琴與領唱排練 · 約 3 分 36 秒</div></header>
+<main><p><a href="../manger/">← 單曲練習頁</a></p>
+<section><h2>組曲播放器</h2><div class="buttons" id="tracks"></div><audio controls id="audio" preload="metadata"></audio><p id="status">旋律與鋼琴合成示範</p><div class="buttons" id="jump"></div><p><label>播放速度 <select id="speed"><option value="1">原速</option><option value=".85">85%</option><option value=".75">75%</option></select></label></p></section>
+<section><h2>兩首銜接</h2><p>第一首唱第一、二節，保留「與我們同在」的延音。第 52 小節落在 Fadd9，漸慢後重新給四拍，進入《是為了愛》前奏。</p><p>前奏四小節 F → B♭/F → F → B♭/F。「平」在第 4 拍後半拍進唱，「安」落在下一小節第 1 拍。</p><p>口白可說「這位尊貴的君王，為什麼願意躺在馬槽裡？因為祂愛我們。」</p></section>
+<section><h2>段落跳轉</h2><table><tr><th>時間</th><th>段落</th></tr><tbody id="rows"></tbody></table></section>
+<section><h2>排練檔案</h2><p id="downloads"></p><small>音檔為合成排練示範，咬字與轉音請參照原唱。</small></section></main>
+<script>
+const files=['聖誕組曲_旋律與鋼琴.mp3','聖誕組曲_純鋼琴.mp3','聖誕組曲_換拍試聽.mp3','聖誕組曲_司琴與領唱提示.pdf','聖誕組曲_分軌練習.mid'];
+const names=['旋律＋鋼琴','純鋼琴','換拍試聽'];
+const parts=[[12.55,'第一節'],[51.82,'第二節'],[83.52,'換拍'],[99.7,'主歌'],[127.94,'副歌'],[156.17,'橋段'],[184.41,'副歌再唱']];
+const a=document.querySelector('#audio'),track=document.querySelector('#tracks');
+function choose(i){a.src='files/'+files[i];document.querySelector('#status').textContent=names[i]+' · 合成排練示範';[...track.children].forEach((b,j)=>b.className=i===j?'active':'');}
+names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);track.append(b)});choose(0);
+function jump(t){if(a.src.includes(encodeURIComponent(files[2])))choose(0);a.currentTime=t;a.play()}
+parts.forEach(([t,n])=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>jump(t);document.querySelector('#jump').append(b);let row=document.querySelector('#rows').insertRow();row.insertCell().textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');let c=row.insertCell();let l=document.createElement('button');l.textContent=n;l.onclick=()=>jump(t);c.append(l)});
+document.querySelector('#speed').onchange=e=>a.playbackRate=Number(e.target.value);
+files.forEach(f=>{let l=document.createElement('a');l.href='files/'+f;l.download=f;l.textContent=f;let p=document.createElement('div');p.append(l);document.querySelector('#downloads').append(p)});
+</script></html>
