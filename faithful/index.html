@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#103f38"><title>齊來崇拜｜聖誕敬拜練習</title><style>body{background:#103f38;color:#fffaf0;text-align:center;padding:20vh 6vw;font:17px/1.6 system-ui}p{color:#f3d9a1}</style><h1>齊來崇拜</h1><p id="msg">正在載入樂譜與排練音軌…</p>
+<script>
+(async()=>{
+ const msg=document.getElementById('msg'),key=new URLSearchParams(location.hash.slice(1)).get('k')
+ if(!key||!/^[A-Za-z0-9_-]{22}$/.test(key)){msg.textContent='請使用領唱同工分享的完整連結，包含 #k= 後面的字串。';return}
+ try{
+ const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))
+ const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+ const res=await fetch('rehearsal.bin')
+ if(!res.ok)throw Error('load')
+ const d=new Uint8Array(await res.arrayBuffer())
+ const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))
+ const html=new TextDecoder().decode(buf)
+ const local=URL.createObjectURL(new Blob([buf],{type:'text/html;charset=utf-8'}))
+ const addr=location.href
+ document.open()
+ document.write(html.replace('<title>','<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>'))
+ document.close()
+ const bar=document.querySelector('.actions'),a=document.createElement('a'),b=document.createElement('button')
+ a.download='Faithful_Offline.html';a.href=local;a.textContent='下載離線版'
+ b.textContent='複製連結';b.onclick=async()=>{try{await navigator.clipboard.writeText(addr);b.textContent='已複製';setTimeout(()=>b.textContent='複製連結',1800)}catch(e){prompt('複製練唱連結',addr)}}
+ bar.append(a,b)
+ }catch(e){msg.textContent='載入失敗，請確認網路及完整分享連結後重新整理。'}
+})()
+</script></html>
