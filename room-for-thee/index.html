@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>求主來住我心｜司琴與領唱練習</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100svh;background:#0b3934;color:#fff;text-align:center;font:17px/1.7 system-ui,sans-serif}main{padding:1rem}b{color:#f5da99;font-size:42px}h1{font:600 32px serif}progress{width:80%;accent-color:#e4c283}p{max-width:28em}</style>
+<main><b>✴</b><h1>求主來住我心</h1><p id="status">正在準備琴譜和練唱音軌…</p><progress></progress></main>
+<script>
+(async()=>{
+const note=document.querySelector('#status'),bar=document.querySelector('progress');
+try{
+const code=new URLSearchParams(location.hash.slice(1)).get('k');
+if(!code||!/^[A-Za-z0-9_-]{43}$/.test(code)){bar.hidden=true;note.textContent='請使用領唱同工提供的完整練唱連結，包含 #k= 後面的部分。';return}
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt']);
+bar.max=13;bar.value=0;
+const parts=await Promise.all(Array.from({length:bar.max},async(_,i)=>{const r=await fetch(i+'.bin');if(!r.ok)throw Error();const v=await r.arrayBuffer();bar.value++;return v}));
+const d=new Uint8Array(await new Blob(parts).arrayBuffer());
+const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12));
+const html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const localURL=URL.createObjectURL(new Blob([html],{type:'text/html;charset=UTF-8'}));
+const page=html.replace("link.href='RoomForThee_Offline.html'","link.href='"+localURL+"'").replace("toggle('isLocal',embedded)","toggle('isLocal',false)");
+document.open();document.write(page);document.close()
+}catch(e){bar.hidden=true;note.textContent='無法載入練唱頁。請確認連結完整，並用最新版 Safari 或 Chrome 重新開啟。'}
+})();
+</script></html>
