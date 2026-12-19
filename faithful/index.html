@@ -6,10 +6,14 @@
  try{
  const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))
  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const res=await fetch('rehearsal.bin')
- if(!res.ok)throw Error('load')
- const d=new Uint8Array(await res.arrayBuffer())
- const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))
+ const p=await Promise.all(Array.from({length:8},async(_,i)=>{
+ const r=await fetch('v3-'+String(i).padStart(2,'0')+'.bin');if(!r.ok)throw Error('load');
+ return new Uint8Array(await r.arrayBuffer());
+ }))
+ const d=new Uint8Array(p.reduce((s,x)=>s+x.length,0));let at=0;
+ for(const x of p){d.set(x,at);at+=x.length}
+ const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))
+ const buf=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const html=new TextDecoder().decode(buf)
  const local=URL.createObjectURL(new Blob([buf],{type:'text/html;charset=utf-8'}))
  const addr=location.href
@@ -17,7 +21,7 @@
  document.write(html.replace('<title>','<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>'))
  document.close()
  const bar=document.querySelector('.actions'),a=document.createElement('a'),b=document.createElement('button')
- a.download='Faithful_Offline.html';a.href=local;a.textContent='下載離線版'
+ a.download='Faithful_Offline_v3.html';a.href=local;a.textContent='下載離線版'
  b.textContent='複製連結';b.onclick=async()=>{try{await navigator.clipboard.writeText(addr);b.textContent='已複製';setTimeout(()=>b.textContent='複製連結',1800)}catch(e){prompt('複製練唱連結',addr)}}
  bar.append(a,b)
  }catch(e){msg.textContent='載入失敗，請確認網路及完整分享連結後重新整理。'}
